@@ -22,7 +22,13 @@ name: Attribution
 #     pull-requests: read
 #   jobs:
 #     attribution:
-#       uses: awesome-humans/.github/.github/workflows/attribution.yml@<sha>
+#       uses: awesome-humans/.github/.github/workflows/attribution.yml@<sha> # v<version>
+#
+# Pin the commit of a release, with its tag as the comment. release.yml tags one
+# each time this file changes on main, so the pin and its comment move only when
+# the check does, and Renovate offers the bump. A # main comment would stop
+# matching the pin whenever anything else merged here, and zizmor's
+# ref-version-mismatch audit would fail every caller until it was repinned.
 #
 # The required status check is then "attribution / check". The caller uses
 # pull_request_target, not pull_request, so GitHub runs the caller from the base

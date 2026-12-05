@@ -1,0 +1,77 @@
+name: Release
+
+# Tags a release of the reusable attribution workflow each time it changes on main.
+# Callers pin it as @<sha> # v<version>. A tag doesn't move when main does, so the
+# version comment keeps matching the pin, and zizmor's ref-version-mismatch audit
+# passes in every repository. Renovate offers a new pin only when a release ships,
+# which is only when the check changes, not each time anything merges here.
+#
+# The squash commit's subject picks the bump, as Conventional Commits describes: a
+# "!" after the type, or a BREAKING CHANGE footer, is a major release, feat is a
+# minor release, and anything else is a patch. The first release is v1.0.0. Run it
+# by hand to release main's head when the paths filter skipped a change that
+# callers need.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/attribution.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two merges in quick succession would otherwise both read the same latest tag
+# and pick the same next version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Reads the tags and the commit through the API, so the job never checks out
+      # the repository.
+      - name: Tag and release the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          tags=$(gh api --paginate "repos/$REPO/git/matching-refs/tags/v" \
+            --jq '.[] | "\(.ref | ltrimstr("refs/tags/"))\t\(.object.sha)"' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+\s' || true)
+
+          existing=$(awk -v sha="$SHA" '$2 == sha { print $1 }' <<< "$tags")
+          if [ -n "$existing" ]; then
+            echo "$SHA is already released as $existing."
+            exit 0
+          fi
+
+          latest=$(cut -f1 <<< "$tags" | sort -V | tail -n1)
+          message=$(gh api "repos/$REPO/commits/$SHA" --jq '.commit.message')
+          subject=$(head -n1 <<< "$message")
+
+          if [ -z "$latest" ]; then
+            next=v1.0.0
+          else
+            IFS=. read -r major minor patch <<< "${latest#v}"
+            if grep -qE '^[a-z]+(\([^)]*\))?!:' <<< "$subject" \
+              || grep -qE '^BREAKING[ -]CHANGE:' <<< "$message"; then
+              next="v$((major + 1)).0.0"
+            elif grep -qE '^feat(\([^)]*\))?:' <<< "$subject"; then
+              next="v$major.$((minor + 1)).0"
+            else
+              next="v$major.$minor.$((patch + 1))"
+            fi
+          fi
+
+          gh release create "$next" --repo "$REPO" --target "$SHA" \
+            --title "$next" --generate-notes
+          echo "Released $SHA as $next, after ${latest:-no earlier release}."
