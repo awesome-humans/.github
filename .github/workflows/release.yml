@@ -1,0 +1,94 @@
+name: Release
+
+# Tags a release of the reusable attribution workflow each time it changes on main.
+# Callers pin it as @<sha> # v<version>. A tag doesn't move when main does, so the
+# version comment keeps matching the pin, and zizmor's ref-version-mismatch audit
+# passes in every repository. Renovate offers a new pin only when a release ships,
+# which is only when the check changes, not each time anything merges here.
+#
+# The commits since the last release that changed attribution.yml pick the bump,
+# as Conventional Commits describes: a "!" after the type, or a BREAKING CHANGE
+# footer, is a major release, feat is a minor release, and anything else is a
+# patch. Reading every commit, not only the last, matters because GitHub keeps one
+# pending run per concurrency group, so a later merge can replace a queued run.
+# The first release is v1.0.0. Run it by hand to release main's head when the
+# paths filter skipped a change that callers need.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/attribution.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two merges in quick succession would otherwise both read the same latest tag
+# and pick the same next version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # The full history, with tags, so the job can read the commits since the last
+      # release. It runs nothing from the checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tag and release the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          path=.github/workflows/attribution.yml
+
+          existing=$(git tag --points-at "$SHA" --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
+          if [ -n "$existing" ]; then
+            echo "$SHA is already released as $existing."
+            exit 0
+          fi
+
+          latest=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)
+          if [ -z "$latest" ]; then
+            next=v1.0.0
+          else
+            # A re-run of an older run would otherwise publish the newest version
+            # at a commit behind the release before it.
+            if ! git merge-base --is-ancestor "$latest" "$SHA"; then
+              echo "$SHA isn't ahead of $latest, so there's nothing to release."
+              exit 0
+            fi
+
+            messages=$(git log --format='%B%x1e' "$latest..$SHA" -- "$path")
+            if [ -z "$messages" ]; then
+              echo "No commit since $latest changed $path, so there's nothing to release."
+              exit 0
+            fi
+
+            # Each record starts with its subject, so a subject is the first line of
+            # the log or the line after a record separator.
+            subjects=$(awk 'NR == 1 || prev ~ /\x1e$/ { print } { prev = $0 }' <<< "$messages")
+            IFS=. read -r major minor patch <<< "${latest#v}"
+            if grep -qE '^[a-z]+(\([^)]*\))?!:' <<< "$subjects" \
+              || grep -qE '^BREAKING[ -]CHANGE:' <<< "$messages"; then
+              next="v$((major + 1)).0.0"
+            elif grep -qE '^feat(\([^)]*\))?:' <<< "$subjects"; then
+              next="v$major.$((minor + 1)).0"
+            else
+              next="v$major.$minor.$((patch + 1))"
+            fi
+          fi
+
+          gh release create "$next" --repo "$REPO" --target "$SHA" \
+            --title "$next" --generate-notes
+          echo "Released $SHA as $next, after ${latest:-no earlier release}."
