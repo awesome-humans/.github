@@ -4,14 +4,14 @@ name: Claude Code
 # owner, a member, or a collaborator runs Claude Code on that issue or pull request.
 # It runs only when someone mentions @claude, in a comment, a review comment, a
 # review, or the title or body of an issue as it opens. Nothing runs on a push or
-# when a pull request opens.
+# when a pull request opens. Claude reads the repository and answers in comments:
+# it reviews a pull request against REVIEW.md, posting each finding on its line
+# with a summary comment, and follows AGENTS.md. It doesn't build or push.
 #
 # The caller listens for issues only when they open. An assignment would re-read
 # the issue's own title and body, so each assignment of an issue opened with
 # @claude would start Claude again. The guard below also counts only opened, so a
-# caller that keeps an assigned trigger doesn't rerun it. Claude reads the repository and answers in comments: it reviews a pull
-# request against REVIEW.md, posting each finding on its line with a summary
-# comment, and follows AGENTS.md. It doesn't build or push.
+# caller that keeps an assigned trigger doesn't rerun it.
 #
 # Caller, in each repository's .github/workflows/claude.yml:
 #
