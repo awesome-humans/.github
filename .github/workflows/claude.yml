@@ -3,8 +3,13 @@ name: Claude Code
 # rust, dotnet, and website call this workflow so that an @claude mention from the
 # owner, a member, or a collaborator runs Claude Code on that issue or pull request.
 # It runs only when someone mentions @claude, in a comment, a review comment, a
-# review, or an issue's title or body. Nothing runs on a push or when a pull request
-# opens. Claude reads the repository and answers in comments: it reviews a pull
+# review, or the title or body of an issue as it opens. Nothing runs on a push or
+# when a pull request opens.
+#
+# The caller listens for issues only when they open. An assignment would re-read
+# the issue's own title and body, so each assignment of an issue opened with
+# @claude would start Claude again. The guard below also counts only opened, so a
+# caller that keeps an assigned trigger doesn't rerun it. Claude reads the repository and answers in comments: it reviews a pull
 # request against REVIEW.md, posting each finding on its line with a summary
 # comment, and follows AGENTS.md. It doesn't build or push.
 #
@@ -22,7 +27,7 @@ name: Claude Code
 #     pull_request_review:
 #       types: [submitted]
 #     issues:
-#       types: [opened, assigned]
+#       types: [opened]
 #   permissions: {}
 #   jobs:
 #     claude:
@@ -106,7 +111,7 @@ jobs:
           contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
         (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude') &&
           contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
-        (github.event_name == 'issues' &&
+        (github.event_name == 'issues' && github.event.action == 'opened' &&
           (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')) &&
           contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
       )
