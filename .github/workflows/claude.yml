@@ -53,10 +53,17 @@ name: Claude Code
 #   GitHub App's token.
 # - actions: read, so Claude can read CI results on a pull request.
 #
-# Every one of these reads, apart from id-token. The action posts its comments
-# with the Claude GitHub App's token, whose scopes come from the app, not from
-# these permissions, so the job's own token stays read-only. Claude's shell gets
-# that read-only token, not the app's.
+# Every one of these reads, apart from id-token. The comment and inline-comment
+# tools still post, because the action gives them the Claude GitHub App's token,
+# whose scopes come from the app, not from these permissions. The job's own token
+# stays read-only, and Claude's shell gets it in place of the app's.
+#
+# Claude can't reach the app's token. Its shell has only the read-only token, and
+# the environment scrub takes Anthropic and cloud credentials, the Claude Code
+# token among them, out of what its commands see. Read is denied on .git and
+# /proc, where the action keeps the app's token while Claude runs, and on
+# ~/.claude, which holds the read-only token and Claude Code's transcripts. The
+# comments on the action step below give the detail.
 #
 # A caller can't widen these. The job sets its own permissions, and those apply
 # whatever the caller grants, so a caller that grants write still gets a
