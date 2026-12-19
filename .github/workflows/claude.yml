@@ -34,7 +34,7 @@ name: Claude Code
 # file changes. Each caller needs a CLAUDE_CODE_OAUTH_TOKEN secret, from claude
 # setup-token, and the Claude GitHub App installed.
 #
-# Permissions, which a caller can't widen:
+# Permissions, which a caller can't widen; pushing fixes is out of scope for now:
 # - contents: read, to check out the repository.
 # - pull-requests: read and issues: read, for Claude's gh commands. Comments post
 #   with the app's token, whose scopes come from the app.
