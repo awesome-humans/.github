@@ -100,9 +100,10 @@ permissions: {}
 
 jobs:
   claude:
-    # The repositories are public, so only people with push access can summon
-    # Claude. The action checks write access too; this condition skips the job
-    # before it starts a runner.
+    # The repositories are public, so this condition lets only the owner, members,
+    # and collaborators start the job, and skips it before it starts a runner for
+    # anyone else. Membership or collaboration doesn't imply push access: the
+    # action's own check of the commenter's write access enforces that.
     if: >-
       (
         (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') &&
