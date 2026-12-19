@@ -33,8 +33,8 @@ name: Claude Code
 #     claude:
 #       permissions:
 #         contents: read
-#         pull-requests: write
-#         issues: write
+#         pull-requests: read
+#         issues: read
 #         id-token: write
 #         actions: read
 #       uses: awesome-humans/.github/.github/workflows/claude.yml@<sha> # v<version>
@@ -48,14 +48,18 @@ name: Claude Code
 # can't have more than its caller grants:
 #
 # - contents: read, to check out the repository.
-# - pull-requests: write and issues: write, to post the progress comment, the
-#   review summary, and each inline finding.
+# - pull-requests: read and issues: read, so Claude's gh commands can read them.
 # - id-token: write, because the action exchanges an OIDC token for the Claude
 #   GitHub App's token.
 # - actions: read, so Claude can read CI results on a pull request.
 #
+# Every one of these reads, apart from id-token. The action posts its comments
+# with the Claude GitHub App's token, whose scopes come from the app, not from
+# these permissions, so the job's own token stays read-only. Claude's shell gets
+# that read-only token, not the app's.
+#
 # A caller can't widen these. The job sets its own permissions, and those apply
-# whatever the caller grants, so a caller that grants contents: write still gets a
+# whatever the caller grants, so a caller that grants write still gets a
 # read-only token here. The action comments as the Claude GitHub App, whose token
 # can push, so the tool list below also denies every git command. Pushing fixes
 # is out of scope for now: Claude suggests a change in a comment instead.
@@ -119,8 +123,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read # check out the repository; read-only, because Claude doesn't push
-      pull-requests: write # comment on, and review, a pull request
-      issues: write # comment on an issue
+      pull-requests: read # Claude's gh reads pull requests; the app's token posts comments
+      issues: read # Claude's gh reads issues
       id-token: write # the action exchanges an OIDC token for the Claude GitHub App's token
       actions: read # read CI results on pull requests
     steps:
@@ -182,6 +186,14 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # AGENTS.md bans co-author trailers in history.
           #
+          # The action exports the app's token as GITHUB_TOKEN and GH_TOKEN (its
+          # src/entrypoints/run.ts:281-282), and Claude's process and shell inherit them
+          # (base-action/src/parse-sdk-options.ts:298). The env block, which the action
+          # documents for Claude's environment in docs/configuration.md, replaces both with
+          # the job's read-only token. The comment, inline-comment, and CI servers keep
+          # their own: each gets GITHUB_TOKEN in its own config (src/mcp/install-mcp-server.ts),
+          # and that wins over the env block.
+          #
           # Claude runs in dontAsk mode, which, as code.claude.com/docs/en/permission-modes
           # says, "auto-denies every tool call that would otherwise prompt you", so only
           # what the allow list names runs. Two settings get there. A defaultMode other
@@ -196,7 +208,11 @@ jobs:
             {
               "includeCoAuthoredBy": false,
               "attribution": { "commit": "", "pr": "" },
-              "permissions": { "defaultMode": "dontAsk" }
+              "permissions": { "defaultMode": "dontAsk" },
+              "env": {
+                "GH_TOKEN": "${{ github.token }}",
+                "GITHUB_TOKEN": "${{ github.token }}"
+              }
             }
           # Listing the inline-comment tool makes the action install its server on a pull request, so an
           # @claude review can put each finding on its line. The prompt overrides the action's rule of one comment.
@@ -214,10 +230,12 @@ jobs:
           # none has a flag that writes a file, and --web opens the program set in the
           # environment or gh's config, not one the command names.
           # gh's --jq and --template, and their short forms -q and -t, are denied too, because
-          # jq's $ENV and Go templates can read the environment, which holds the GitHub token.
-          # Claude still gets --json. This is defence in depth: code.claude.com/docs/en/permissions
-          # says argument patterns are fragile and a Bash rule isn't a security boundary. -q* and
-          # -t* also catch a value attached to the flag, as in -q'$ENV'.
+          # jq's $ENV and Go templates can read the environment. Its GitHub token is read-only,
+          # but it also holds CLAUDE_CODE_OAUTH_TOKEN, which the action passes in and doesn't
+          # scrub unless CLAUDE_CODE_SUBPROCESS_ENV_SCRUB is set. Claude still gets --json. This
+          # is defence in depth: code.claude.com/docs/en/permissions says argument patterns are
+          # fragile and a Bash rule isn't a security boundary. -q* and -t* also catch a value
+          # attached to the flag, as in -q'$ENV'.
           claude_args: >-
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Read(/${{ runner.temp }}/base/**),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh search issues:*),Bash(gh search prs:*),Bash(gh run view:*),Bash(gh run list:*)"
             --disallowedTools "Edit,Write,NotebookEdit,Bash(git:*),Bash(gh * --jq*),Bash(gh * -q*),Bash(gh * --template*),Bash(gh * -t*),mcp__github_file_ops__commit_files,mcp__github_file_ops__delete_files"
