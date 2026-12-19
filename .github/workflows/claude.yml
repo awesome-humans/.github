@@ -140,7 +140,8 @@ jobs:
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Full history, so Claude can read git log and blame.
+          # Every branch, because the next step reads AGENTS.md and REVIEW.md from
+          # origin/$BASE, the pull request's base branch.
           fetch-depth: 0
           persist-credentials: false
       # The base branch's AGENTS.md and REVIEW.md, for Claude to follow in place of
