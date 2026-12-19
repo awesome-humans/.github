@@ -71,17 +71,25 @@ name: Claude Code
 # setup-token. The Claude GitHub App must be installed for the organisation, with
 # access to each calling repository.
 #
-# A pull request from a fork gets no secrets on pull_request_review and
-# pull_request_review_comment, so a mention in a review on one fails. Mention
-# @claude in an ordinary comment there instead: issue_comment runs from the base
-# branch with the secret.
+# Claude doesn't run on a pull request from a fork. The action leaves
+# allow_fork_prs off, so it skips a fork's pull request, on any event, before it
+# checks anything out, and the run passes with a warning. GitHub also passes no
+# secrets to a review or review comment on a fork's pull request, and a required
+# workflow_call secret that's empty can fail the call before any job's if: is
+# read, so every review there would fail, mentioned or not. The secret is optional
+# for that reason. The guard skips a review without a mention, and the action
+# skips one that mentions @claude. The job's first step fails only when the token
+# is empty on any other event, where it means the secret is missing.
 
 on:
   workflow_call:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
-        description: An OAuth token for Claude Code, from claude setup-token.
-        required: true
+        description: >-
+          An OAuth token for Claude Code, from claude setup-token. Optional only so
+          that a review on a fork's pull request is skipped, not failed; on any
+          other event the job fails when it's empty.
+        required: false
 
 permissions: {}
 
@@ -111,6 +119,19 @@ jobs:
       id-token: write # the action exchanges an OIDC token for the Claude GitHub App's token
       actions: read # read CI results on pull requests
     steps:
+      # The expressions yield only true or false, so the token never reaches the
+      # environment. A fork's pull request gets no secrets on a review, and the
+      # action skips it anyway, so only an empty token elsewhere fails. A deleted
+      # fork has no head repository, which counts as a fork.
+      - name: Check for the token
+        env:
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          FROM_FORK: ${{ github.event.pull_request && github.event.pull_request.head.repo.id != github.event.repository.id }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] && [ "$FROM_FORK" != "true" ]; then
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN is empty. Add it as a secret of the organisation or the repository, and pass it from the caller."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history, so Claude can read git log and blame.
