@@ -222,7 +222,9 @@ jobs:
           # On a pull request the action checks out its head, which on a fork is the contributor's
           # branch. The action skips forks while allow_fork_prs is off, but in case that changes,
           # the prompt has Claude read the base branch's copies of AGENTS.md and REVIEW.md that the
-          # step before writes, not the checkout's, and may read nothing else outside the checkout.
+          # step before writes, not the checkout's. The Read rule for that directory documents the
+          # intent but limits nothing: the action allows Read itself (its src/modes/tag/index.ts),
+          # so Claude can read any file the runner's user can, in the checkout or outside it.
           # Claude gets no git command: git show takes --output=<file>, which could overwrite
           # .git/config and set a diff driver that runs a program on the next git show. It can't
           # edit or write files either, because it doesn't change the repository, and a denied
