@@ -1,12 +1,17 @@
 name: Release
 
-# Tags a release of the reusable attribution workflow each time it changes on main.
-# Callers pin it as @<sha> # v<version>. A tag doesn't move when main does, so the
-# version comment keeps matching the pin, and zizmor's ref-version-mismatch audit
-# passes in every repository. Renovate offers a new pin only when a release ships,
-# which is only when the check changes, not each time anything merges here.
+# Tags a release of the reusable workflows, attribution.yml and claude.yml, each
+# time either changes on main. Callers pin them as @<sha> # v<version>. A tag
+# doesn't move when main does, so the version comment keeps matching the pin, and
+# zizmor's ref-version-mismatch audit passes in every repository. Renovate offers a
+# new pin only when a release ships, which is only when a reusable workflow
+# changes, not each time anything merges here.
 #
-# The commits since the last release that changed attribution.yml pick the bump,
+# Both workflows share one version line, so a release for either offers a new pin
+# to the callers of both. A caller of the other one gets the same file at the new
+# pin, so taking the bump changes nothing for it.
+#
+# The commits since the last release that changed either workflow pick the bump,
 # as Conventional Commits describes: a "!" after the type, or a BREAKING CHANGE
 # footer, is a major release, feat is a minor release, and anything else is a
 # patch. Reading every commit, not only the last, matters because GitHub keeps one
@@ -18,6 +23,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/attribution.yml"
+      - ".github/workflows/claude.yml"
   workflow_dispatch:
 
 permissions:
@@ -50,7 +56,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          path=.github/workflows/attribution.yml
+          paths=(.github/workflows/attribution.yml .github/workflows/claude.yml)
 
           existing=$(git tag --points-at "$SHA" --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
           if [ -n "$existing" ]; then
@@ -69,9 +75,9 @@ jobs:
               exit 0
             fi
 
-            messages=$(git log --format='%B%x1e' "$latest..$SHA" -- "$path")
+            messages=$(git log --format='%B%x1e' "$latest..$SHA" -- "${paths[@]}")
             if [ -z "$messages" ]; then
-              echo "No commit since $latest changed $path, so there's nothing to release."
+              echo "No commit since $latest changed ${paths[*]}, so there's nothing to release."
               exit 0
             fi
 
