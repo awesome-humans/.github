@@ -1,0 +1,50 @@
+# The "Challenge or correct an opinion" form. GitHub shows it in every repository that has
+# no issue templates of its own, which covers the ecosystem repositories. Keep it in step
+# with Want in or out?: Challenge or correct an opinion, on the site.
+name: Challenge or correct an opinion
+description: Report an opinion that's wrong, stale, or misreads its source.
+title: "Correct an opinion: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this in the ecosystem's repository, [dotnet](https://github.com/awesome-humans/dotnet) or [rust](https://github.com/awesome-humans/rust). For a small factual fix, such as a misquote, a broken citation, or a wrong version number, open a pull request instead, with the [opinion pull request template](https://github.com/awesome-humans/.github/blob/main/PULL_REQUEST_TEMPLATE/opinion.md). For the details, see [Want in or out?](https://awesome-humans.net/want-in-or-out/#challenge-or-correct-an-opinion)
+  - type: input
+    id: opinion
+    attributes:
+      label: Opinion
+      description: The opinion file and its section, or a link to the section on the site.
+      placeholder: "opinions/error-handling.md: Library errors"
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What's wrong
+      options:
+        - It's wrong
+        - It's stale
+        - It misreads its source
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Quote the claim, and say what it should say instead.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Links to the source's post, a release note, or a minimal reproduction, one per line.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: I know that an opinion cites only vetted sources, so evidence from a source that isn't on the roster also needs that source suggested for vetting.
+          required: true
