@@ -28,4 +28,4 @@ Each stub, `TODO`, or follow-up the run left, and where it is.
 
 ## Checked
 
-That `targets:` and `last-reviewed:` are updated on every file changed or verified unchanged, and that `just check` passes. If a target is a preview or release candidate, which belongs in a "Coming next" note, or the run changes a house block or region, say so.
+That `targets:` is updated on every file changed or verified unchanged, that `last-reviewed:` is left as it was, and that `just check` passes. If a target is a preview or release candidate, which belongs in a "Coming next" note, or the run changes a house block or region, say so.

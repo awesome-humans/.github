@@ -27,4 +27,4 @@ The Woven table row: the date, the profile, the opinion, where it went, and its 
 - **Markings:** each change is a `/// house | <profile>` block in an opinion, or a region between `house:<profile> begin` and `end` comments in a template. Each starts with `**House:**`, and the file's `sources:` names `house:<profile>`.
 - **Sourced text:** nowhere presents the opinion as sourced, and the sourced text beside it is unchanged.
 - **Builds:** each template still builds with its house regions removed, and the code examples compile with the toolchain version you name.
-- **Metadata and checks:** `last-reviewed:` is updated on every file changed, and `just check` passes.
+- **Metadata and checks:** `last-reviewed:` is left as it was on every existing file, a new file has the date its sourced text was checked, and `just check` passes.
