@@ -1,15 +1,16 @@
 # Awesome Humans
 
-An agentic take on awesome lists (such as [awesome-dotnet](https://github.com/quozd/awesome-dotnet) and [awesome-rust](https://github.com/rust-unofficial/awesome-rust)): distilled, opinionated guidance, thanks to awesome humans.
+An agentic take on [awesome lists](https://github.com/sindresorhus/awesome): distilled, opinionated guidance, thanks to awesome humans.
 
 Every opinion states its recommendation first and targets the latest released versions. Every source is a named, vetted human or publication on the ecosystem's roster, and every opinion cites the ones it rests on.
 
 ## Ecosystems
 
-| Ecosystem | Repository                                                        | Status                                                                  |
-| --------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| .NET      | [awesome-humans/dotnet](https://github.com/awesome-humans/dotnet) | Live at [awesome-humans.net/dotnet](https://awesome-humans.net/dotnet/) |
-| Rust      | [awesome-humans/rust](https://github.com/awesome-humans/rust)     | Live at [awesome-humans.net/rust](https://awesome-humans.net/rust/)     |
+| Ecosystem  | Repository                                                                | Status                                                                  |
+| ---------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| .NET       | [awesome-humans/dotnet](https://github.com/awesome-humans/dotnet)         | Live at [awesome-humans.net/dotnet](https://awesome-humans.net/dotnet/) |
+| Rust       | [awesome-humans/rust](https://github.com/awesome-humans/rust)             | Live at [awesome-humans.net/rust](https://awesome-humans.net/rust/)     |
+| Kubernetes | [awesome-humans/kubernetes](https://github.com/awesome-humans/kubernetes) | Coming soon                                                             |
 
 [awesome-humans/website](https://github.com/awesome-humans/website) builds and publishes [awesome-humans.net](https://awesome-humans.net) from every live ecosystem.
 
