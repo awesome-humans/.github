@@ -9,7 +9,7 @@ This repository contains the organisation's defaults: the pull request templates
 Reserve Important for these. Everything else is Nit at most.
 
 - **A template that breaks the attribution check.** A pull request template whose filled-in body would fail `attribution / check`, for example by keeping a table, a checkbox, or an inline link outside the `<!-- … -->` guidance comment.
-- **A template that drops a section a skill needs.** Each template under `PULL_REQUEST_TEMPLATE/` is named by a skill in `dotnet` or `rust`. A renamed or removed template, or a removed section, needs the matching skill change. Name the skill.
+- **A template that drops a section a skill needs.** Each template under `PULL_REQUEST_TEMPLATE/` is named by a skill in `dotnet`, `rust`, or `kubernetes`. A renamed or removed template, or a removed section, needs the matching skill change. Name the skill.
 - **An ecosystem-specific line.** A toolchain name, path, or check that applies to only one ecosystem. Those stay in each repository's `AGENTS.md`.
 - **A weakened check.** A change to `attribution.yml` that lets a `Co-authored-by` trailer or a "Generated with" line through, or that runs the pull request's code under `pull_request_target`.
 - **A wrong security route.** A change to `SECURITY.md` that removes private vulnerability reporting or the `contact@awesome-humans.net` fallback.
