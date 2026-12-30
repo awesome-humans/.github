@@ -8,7 +8,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Open this in the ecosystem's repository, [dotnet](https://github.com/awesome-humans/dotnet) or [rust](https://github.com/awesome-humans/rust). For a small factual fix, such as a misquote, a broken citation, or a wrong version number, open a pull request instead, with the [opinion pull request template](https://github.com/awesome-humans/.github/blob/main/PULL_REQUEST_TEMPLATE/opinion.md). For the details, see [Want in or out?](https://awesome-humans.net/want-in-or-out/#challenge-or-correct-an-opinion)
+        Open this in the ecosystem's repository, [dotnet](https://github.com/awesome-humans/dotnet), [rust](https://github.com/awesome-humans/rust), or [kubernetes](https://github.com/awesome-humans/kubernetes). For a small factual fix, such as a misquote, a broken citation, or a wrong version number, open a pull request instead, with the [opinion pull request template](https://github.com/awesome-humans/.github/blob/main/PULL_REQUEST_TEMPLATE/opinion.md). For the details, see [Want in or out?](https://awesome-humans.net/want-in-or-out/#challenge-or-correct-an-opinion)
   - type: input
     id: opinion
     attributes:
